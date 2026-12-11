@@ -64,34 +64,34 @@ class Lemming:
         il se retourne.
         """
         
-        
-            
-        if self.j.grotte[self.li][self.col + self.dir].libre():
-            
-            ligneDestination = self.li
-            # print(self.j.grotte[ligneDestination][self.col + self.dir].contenu())
-            
-            if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]:
-
-                for i, ligne in enumerate(self.j.grotte):
-                    for j, case in enumerate(ligne):
-
-                        if case.contenu() == teleport[0] and (i, j) != (ligneDestination, self.col + self.dir):
-                            self.teleporter(i, j)
-                            return
-                            
+        if self.competence != "bl" or not self.j.bl_actif:
                 
-            
-            if self.competence != "ag" or not self.j.ag_actif: # CAPACITE ANTIGRAVITE
+            if self.j.grotte[self.li][self.col + self.dir].libre():
                 
-                while self.j.grotte[ligneDestination +1][self.col + self.dir].libre():
-                    ligneDestination = ligneDestination+1
+                ligneDestination = self.li
+                # print(self.j.grotte[ligneDestination][self.col + self.dir].contenu())
+                
+                if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]:
+
+                    for i, ligne in enumerate(self.j.grotte):
+                        for j, case in enumerate(ligne):
+
+                            if case.contenu() == teleport[0] and (i, j) != (ligneDestination, self.col + self.dir):
+                                self.teleporter(i, j)
+                                return
+                                
                     
-            self.deplacement(ligneDestination, self.col+ self.dir)
-            self.li = ligneDestination
-            self.col = self.col + self.dir           
-        else:
-            self.dir= -self.dir
+                
+                if self.competence != "ag" or not self.j.ag_actif: # CAPACITE ANTIGRAVITE
+                    
+                    while self.j.grotte[ligneDestination +1][self.col + self.dir].libre():
+                        ligneDestination = ligneDestination+1
+                        
+                self.deplacement(ligneDestination, self.col+ self.dir)
+                self.li = ligneDestination
+                self.col = self.col + self.dir           
+            else:
+                self.dir= -self.dir
             
     def sort(self):
         """

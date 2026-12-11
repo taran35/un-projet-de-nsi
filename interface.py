@@ -53,6 +53,8 @@ class InterfaceGraphique:
         c_button("Ajouter un lemming",self.ajouter)
         c_button("lemming ag (test)",lambda:self.ajouter("ag"))
         c_button("Effet ag",lambda:self.effet("ag"))
+        c_button("lemming bl (test)",lambda:self.ajouter("bl"))
+        c_button("Effet bl",lambda:self.effet("bl"))
         c_button("Tour suivant",self.tour)
 
 
@@ -137,9 +139,11 @@ class InterfaceGraphique:
         
     def effet(self, competence):
         """ activer / desactiver un effet donné"""
-        global ag
+        
         if competence == "ag":
             self.jeu.ag_actif = not self.jeu.ag_actif
+        elif competence == "bl":
+            self.jeu.bl_actif = not self.jeu.bl_actif
             
 
     def tour(self):
