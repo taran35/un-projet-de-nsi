@@ -6,6 +6,10 @@ from jeu import Jeu
 
 lem = ["☻"]
 
+b_on = "#2f9410"
+b_off = "#0e7490"
+
+l_color = "#cbd5e1"
 
 class InterfaceGraphique:
     """ Crée l'intreface graphique avec tkinter """
@@ -39,23 +43,64 @@ class InterfaceGraphique:
         self.canvas.pack(side=tk.LEFT)
 
         # <------------------------- BOUTONS ------------------------->
-        boutons = tk.Frame(contenu)
-        boutons.pack(side=tk.RIGHT, padx=10, anchor="n")
-        
-        
-        def c_button(btext,bcommand):
-            tk.Button(
+        boutons = tk.Frame(
+            contenu,
+            width=230,
+            padx=12,
+            pady=12,
+            bg="#eef2f7"
+        )
+        boutons.pack(side=tk.RIGHT, fill=tk.Y)
+        boutons.pack_propagate(False)
+
+        tk.Label(
+            boutons,
+            text="COMMANDES",
+            font=("Segoe UI", 11, "bold"),
+            fg="#4b5563",
+            bg="#eef2f7"
+        ).pack(fill=tk.X, pady=(0, 12))
+
+        def c_ligne():
+            """ Crée une ligne de séparation entre les boutons """
+            tk.Frame(boutons, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
+
+
+
+        def c_button(btext, bcommand, accent="#8e9189"):
+            """ Crée un bouton avec le texte, la commande et la couleur donnée """
+            button = tk.Button(
                 boutons,
-                text=btext,
-                command=bcommand
-            ).pack(side=tk.TOP)
+                text=btext, 
+                command=bcommand,
+                font=("Segoe UI", 10),
+                fg="white",
+                bg=accent,
+                activeforeground="white",
+                activebackground=accent,
+                relief=tk.FLAT,
+                bd=0,
+                padx=12,
+                pady=9,
+                cursor="hand2",
+                highlightthickness=0
+            )
+            button.pack(fill=tk.X, pady=4)
+            return button
+
         
-        c_button("Ajouter un lemming",self.ajouter)
-        c_button("lemming ag (test)",lambda:self.ajouter("ag"))
-        c_button("Effet ag",lambda:self.effet("ag"))
-        c_button("lemming bl (test)",lambda:self.ajouter("bl"))
-        c_button("Effet bl",lambda:self.effet("bl"))
-        c_button("Tour suivant",self.tour)
+        c_button("Ajouter un lemming", self.ajouter)
+        c_ligne() #LIGNE DE SEPARATION 
+
+        c_button("Lemming AG (test)", lambda: self.ajouter("ag"))
+        self.bouton_ag = c_button("Activer effet AG", lambda: self.effet("ag"), b_off)
+        c_ligne() #LIGNE DE SEPARATION 
+
+        c_button("Lemming BL (test)", lambda: self.ajouter("bl"))
+        self.bouton_bl = c_button("Activer effet BL", lambda: self.effet("bl"), b_off)
+        c_ligne() #LIGNE DE SEPARATION 
+
+        c_button("Tour suivant", self.tour, "#16a34a")
 
 
         self.affiche()
@@ -142,8 +187,26 @@ class InterfaceGraphique:
         
         if competence == "ag":
             self.jeu.ag_actif = not self.jeu.ag_actif
+            self._actualiser_bouton(
+                self.bouton_ag,
+                "Désactiver effet AG" if self.jeu.ag_actif else "Activer effet AG",
+                b_on if self.jeu.ag_actif else b_off
+            )
         elif competence == "bl":
             self.jeu.bl_actif = not self.jeu.bl_actif
+            self._actualiser_bouton(
+                self.bouton_bl,
+                "Désactiver effet BL" if self.jeu.bl_actif else "Activer effet BL",
+                b_on if self.jeu.bl_actif else b_off
+            )
+
+
+    def _actualiser_bouton(self, bouton, texte, couleur):
+        bouton.configure(
+            text=texte,
+            bg=couleur,
+            activebackground=couleur
+        )
             
 
     def tour(self):
