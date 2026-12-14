@@ -80,6 +80,14 @@ class InterfaceGraphique:
         boutons.pack(side=tk.RIGHT, fill=tk.Y)
         boutons.pack_propagate(False)
 
+        boutons.configure(width=460)
+
+        colonnes = [tk.Frame(boutons, bg="#eef2f7") for _ in range(2)]
+        for colonne in colonnes:
+            colonne.pack(side=tk.LEFT, fill=tk.Y, padx=4)
+
+        colonne_active = colonnes[0]
+
         tk.Label(
             boutons,
             text="COMMANDES",
@@ -90,14 +98,14 @@ class InterfaceGraphique:
 
         def c_ligne():
             """ Crée une ligne de séparation entre les boutons """
-            tk.Frame(boutons, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
+            tk.Frame(colonne_active, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
 
 
 
         def c_button(btext, bcommand, accent="#8e9189"):
             """ Crée un bouton avec le texte, la commande et la couleur donnée """
             button = tk.Button(
-                boutons,
+                colonne_active,
                 text=btext, 
                 command=bcommand,
                 font=("Segoe UI", 10),
@@ -126,6 +134,13 @@ class InterfaceGraphique:
         c_button("Lemming BL (test)", lambda: self.ajouter("bl"))
         self.bouton_bl = c_button("Activer effet BL", lambda: self.effet("bl"), b_off)
         c_ligne() #LIGNE DE SEPARATION 
+
+        colonne_active = colonnes[1] # 2eme colonne de boutons
+
+        c_button("Lemming GP (test)", lambda: self.ajouter("gp"))
+        self.bouton_gp = c_button("Activer effet GP", lambda: self.effet("gp"), b_off)
+        c_ligne() #LIGNE DE SEPARATION 
+        
 
         c_button("Tour suivant", self.tour, "#16a34a")
 
@@ -251,6 +266,13 @@ class InterfaceGraphique:
                 "Désactiver effet BL" if self.jeu.bl_actif else "Activer effet BL",
                 b_on if self.jeu.bl_actif else b_off
             )
+        elif competence == "gp":
+                    self.jeu.gp_actif = not self.jeu.gp_actif
+                    self._actualiser_bouton(
+                        self.bouton_gp,
+                        "Désactiver effet GP" if self.jeu.gp_actif else "Activer effet GP",
+                        b_on if self.jeu.gp_actif else b_off
+                    )
 
 
     def _actualiser_bouton(self, bouton, texte, couleur):

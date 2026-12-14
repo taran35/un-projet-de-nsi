@@ -21,6 +21,7 @@ class Jeu:
         self.lemmings = []
         self.ag_actif = False
         self.bl_actif = False
+        self.gp_actif = False
         
     def __repr__ (self):
         return str(self.lemmings)
