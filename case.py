@@ -3,11 +3,12 @@ TAILLE = 40
 
 d_close = ["Ξ","brown"]
 d_open = ["Π","lightblue"]
-wall = ["#","gray30"]
+wall = ["#","gray30","/assets/tile_40x40.png"]
 finish = ["O","gold"]
-teleport =["t","yellow"] #↔
+teleport =["↔","yellow"] #
 
-TERRAINS = [d_close, d_open, wall, finish, teleport]
+lave = ["~","red"]
+TERRAINS = [d_close, d_open, wall, finish, teleport, lave]
 
 
 class Case:
@@ -43,6 +44,9 @@ class Case:
         
     def __setTerrain__(self, val):
         self.terrain = val
+
+    def has_lemming(self):
+        return self.lem is not None
     
     def libre(self):
         """

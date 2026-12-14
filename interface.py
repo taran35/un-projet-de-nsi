@@ -1,6 +1,8 @@
+import random
 import tkinter as tk
+from pathlib import Path
 
-from case import TAILLE, TERRAINS, d_close, d_open, teleport
+from case import TAILLE, TERRAINS, wall
 from jeu import Jeu
 
 
@@ -21,6 +23,7 @@ class InterfaceGraphique:
         self.fenetre = tk.Tk()
         self.fenetre.title("Jeu Lemmings")
 
+        # Chaque case de la carte occupe un carré de TAILLE pixels
         hauteur = len(jeu.grotte)
         largeur = max(len(ligne) for ligne in jeu.grotte)
 
@@ -42,7 +45,36 @@ class InterfaceGraphique:
         )
         self.canvas.pack(side=tk.LEFT)
 
-        # <------------------------- BOUTONS ------------------------->
+        # <------------------------- SETUP IMAGES ------------------------->
+        # Associe aux terrains spéciaux leur image
+        self.images = {}
+        for terrain in TERRAINS:
+            if len(terrain) > 2 and terrain[0] != wall[0]:
+                chemin_image = Path(__file__).resolve().parent / terrain[2].lstrip("/\\")
+                self.images[terrain[0]] = tk.PhotoImage(file=str(chemin_image))
+
+        # Texture murs choisis aleatoirement 
+        dossier_images = Path(__file__).resolve().parent / "assets"
+        chemins_tiles = sorted((dossier_images / "tiles").glob("*.png"))
+        self.images_mur = {
+            chemin.stem: tk.PhotoImage(file=str(chemin))
+            for chemin in chemins_tiles
+        }
+        if "tile0" not in self.images_mur:
+            chemin_tile0 = dossier_images / "tiles" / "tile0.png"
+            raise FileNotFoundError(f"Image de mur manquante : {chemin_tile0}")
+        self.autres_tiles = [nom for nom in self.images_mur if nom != "tile0"]
+
+        self.tiles_murs_affichees = {}
+
+        # textures lemmings
+        self.image_fond = tk.PhotoImage(file=str(dossier_images / "fond.png"))
+        self.images_lemming = {
+            1: tk.PhotoImage(file=str(dossier_images / "lem1.png")),
+            -1: tk.PhotoImage(file=str(dossier_images / "lem2.png"))
+        }
+
+        # <------------------------- SETUP BOUTONS ------------------------->
         boutons = tk.Frame(
             contenu,
             width=230,
@@ -53,6 +85,15 @@ class InterfaceGraphique:
         boutons.pack(side=tk.RIGHT, fill=tk.Y)
         boutons.pack_propagate(False)
 
+        boutons.configure(width=460)
+
+        colonnes = [tk.Frame(boutons, bg="#eef2f7") for _ in range(2)]
+        for colonne in colonnes:
+            colonne.pack(side=tk.LEFT, fill=tk.Y, padx=4)
+
+
+        colonne_active = colonnes[0]
+
         tk.Label(
             boutons,
             text="COMMANDES",
@@ -61,16 +102,17 @@ class InterfaceGraphique:
             bg="#eef2f7"
         ).pack(fill=tk.X, pady=(0, 12))
 
+        
         def c_ligne():
             """ Crée une ligne de séparation entre les boutons """
-            tk.Frame(boutons, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
+            tk.Frame(colonne_active, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
 
 
 
         def c_button(btext, bcommand, accent="#8e9189"):
             """ Crée un bouton avec le texte, la commande et la couleur donnée """
             button = tk.Button(
-                boutons,
+                colonne_active,
                 text=btext, 
                 command=bcommand,
                 font=("Segoe UI", 10),
@@ -92,17 +134,25 @@ class InterfaceGraphique:
         c_button("Ajouter un lemming", self.ajouter)
         c_ligne() #LIGNE DE SEPARATION 
 
-        c_button("Lemming AG (test)", lambda: self.ajouter("ag"))
+        self.bouton_ag_test = c_button("Lemming AG (test)", lambda: self.ajouter("ag"))
         self.bouton_ag = c_button("Activer effet AG", lambda: self.effet("ag"), b_off)
         c_ligne() #LIGNE DE SEPARATION 
 
-        c_button("Lemming BL (test)", lambda: self.ajouter("bl"))
+        self.bouton_bl_test = c_button("Lemming BL (test)", lambda: self.ajouter("bl"))
         self.bouton_bl = c_button("Activer effet BL", lambda: self.effet("bl"), b_off)
         c_ligne() #LIGNE DE SEPARATION 
 
+        colonne_active = colonnes[1]  # Suite des commandes dans la deuxième colonne
+
+        self.bouton_gp_test = c_button("Lemming GP (test)", lambda: self.ajouter("gp"))
+        self.bouton_gp = c_button("Activer effet GP", lambda: self.effet("gp"), b_off)
+        c_ligne() #LIGNE DE SEPARATION 
+        
+
         c_button("Tour suivant", self.tour, "#16a34a")
+        c_button("Reset", self.reinitialiser, "#dc2626")
 
-
+        self._actualiser_boutons_competences()
         self.affiche()
         self.fenetre.mainloop()
 
@@ -110,6 +160,7 @@ class InterfaceGraphique:
 
 
     def affiche(self):
+        """Redessine toute la carte à partir de l'état actuel du jeu."""
         self.canvas.delete("all")
         for i, ligne in enumerate(self.jeu.grotte):
             for j, case in enumerate(ligne):
@@ -118,72 +169,91 @@ class InterfaceGraphique:
                 x2 = x1 + TAILLE
                 y2 = y1 + TAILLE
 
-                # <------------------------- COULEURS ------------------------->
-                couleur = "white"
-                for terrain in TERRAINS:
-                    if case.terrain == terrain[0]:
-                        couleur = terrain[1]
-                        break
+                # La définition du terrain fournit sa couleur et son éventuelle image.
+                terrain = next(
+                    (terrain for terrain in TERRAINS if case.terrain == terrain[0]),
+                    None
+                )
+                couleur = terrain[1] if terrain is not None else "white"
                 
-                # <------------------------- TERRAIN ------------------------->
+                # Le rectangle forme le fond de la case ; l'image est dessinée par-dessus.
                 self.canvas.create_rectangle(
                     x1, y1, x2, y2,
                     fill=couleur,
                     outline="black"
                 )
-
-                # <------------------------- OBJETS SPECIAUX ------------------------->
-                if case.terrain[0] != "#":
-                    self.canvas.create_text(
+                # <------------------------- DESSIN MURS ------------------------->
+                if terrain is not None and terrain[0] == wall[0]:
+                    coordonnee = (i, j)
+                    if coordonnee not in self.tiles_murs_affichees:
+                        # tile0 a 70 % de chances ; les autres textures se partagent 30 %
+                        if self.autres_tiles and random.random() >= 0.7:
+                            nom_tile = random.choice(self.autres_tiles)
+                        else:
+                            nom_tile = "tile0"
+                        self.tiles_murs_affichees[coordonnee] = nom_tile
+                    self.canvas.create_image(
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
-                        text= case.terrain[0],
-                        font=("Arial", 24)
+                        image=self.images_mur[self.tiles_murs_affichees[coordonnee]]
                     )
-#                 
-#                 if case.terrain == d_close[0]:
-#                     self.canvas.create_text(
-#                         x1 + TAILLE // 2,
-#                         y1 + TAILLE // 2,
-#                         text= d_close[0],
-#                         font=("Arial", 24)
-#                     )
-# 
-#                 elif case.terrain == d_open[0]:
-#                     self.canvas.create_text(
-#                         x1 + TAILLE // 2,
-#                         y1 + TAILLE // 2,
-#                         text= d_open[0],
-#                         font=("Arial", 24)
-#                     )
-#                     
-#                 elif case.terrain == teleport[0]:
-#                     self.canvas.create_text(
-#                         x1 + TAILLE // 2,
-#                         y1 + TAILLE // 2,
-#                         text= teleport[0],
-#                         font=("Arial", 24)
-#                     )
-#                     
-                # <------------------------- LEMMINGS ------------------------->
+                # <------------------------- DESSIN TERRAIN SPECIAUX ------------------------->
+                elif terrain is not None and terrain[0] in self.images:
+                    self.canvas.create_image(
+                        x1 + TAILLE // 2,
+                        y1 + TAILLE // 2,
+                        image=self.images[terrain[0]]
+                    )
+                # <------------------------- DESSIN FOND ------------------------->
+                elif terrain is None:
+                    self.canvas.create_image(
+                        x1 + TAILLE // 2,
+                        y1 + TAILLE // 2,
+                        image=self.image_fond
+                    )
+                
+                # <------------------------- DESSIN LEMMINGS ------------------------->
                 if case.lem is not None:
-                    couleur = "red" if case.lem.dir == 1 else "green"
-                    self.canvas.create_text(
+                    self.canvas.create_image(
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
-                        text= lem[0],
-                        fill=couleur,
-                        font=("Arial", 24)
+                        image=self.images_lemming[case.lem.dir]
                     )
+
                     
                     
     def ajouter(self, competence=None):
-        """ Ajouter un lemming sur la map (avec / sans competence)"""
+        """Ajoute un lemming puis actualise les compteurs et la carte."""
         self.jeu.ajoute_lemming(competence)
+        self._actualiser_boutons_competences()
         self.affiche()
+
+    def reinitialiser(self):
+        """Recharge le niveau et remet aussi l'interface à son état initial."""
+        self.jeu.reinitialiser()
+        self.tiles_murs_affichees.clear()
+        self._actualiser_boutons_competences()
+        self._actualiser_bouton(self.bouton_ag, "Activer effet AG", b_off)
+        self._actualiser_bouton(self.bouton_bl, "Activer effet BL", b_off)
+        self._actualiser_bouton(self.bouton_gp, "Activer effet GP", b_off)
+        self.affiche()
+
+    def _actualiser_boutons_competences(self):
+        """Affiche les réserves restantes et bloque les compétences épuisées."""
+        boutons_competences = (
+            ("ag", "AG", self.bouton_ag_test),
+            ("bl", "BL", self.bouton_bl_test),
+            ("gp", "GP", self.bouton_gp_test),
+        )
+        for competence, nom, bouton in boutons_competences:
+            restant = self.jeu.competences_restantes[competence]
+            bouton.configure(
+                text=f"Lemming {nom} (test) : {restant}",
+                state=tk.NORMAL if restant > 0 else tk.DISABLED
+            )
         
     def effet(self, competence):
-        """ activer / desactiver un effet donné"""
+        """Active ou désactive l'effet global d'une compétence."""
         
         if competence == "ag":
             self.jeu.ag_actif = not self.jeu.ag_actif
@@ -199,9 +269,17 @@ class InterfaceGraphique:
                 "Désactiver effet BL" if self.jeu.bl_actif else "Activer effet BL",
                 b_on if self.jeu.bl_actif else b_off
             )
+        elif competence == "gp":
+                    self.jeu.gp_actif = not self.jeu.gp_actif
+                    self._actualiser_bouton(
+                        self.bouton_gp,
+                        "Désactiver effet GP" if self.jeu.gp_actif else "Activer effet GP",
+                        b_on if self.jeu.gp_actif else b_off
+                    )
 
 
     def _actualiser_bouton(self, bouton, texte, couleur):
+        """Met à jour ensemble le texte et les couleurs d'un bouton."""
         bouton.configure(
             text=texte,
             bg=couleur,
@@ -210,7 +288,7 @@ class InterfaceGraphique:
             
 
     def tour(self):
-
+        """Avance le jeu d'un tour puis redessine la carte."""
         self.jeu.tour()
         self.affiche()
 

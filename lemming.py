@@ -1,4 +1,4 @@
-from case import teleport, finish
+from case import teleport, finish, lave, d_close, d_open, wall
 
 
 l_red = "\033[31m☻\033[0m"
@@ -64,14 +64,19 @@ class Lemming:
         il se retourne.
         """
         
-        if self.competence != "bl" or not self.j.bl_actif:
+        if self.competence != "bl" or not self.j.bl_actif: # CAPACITE BLOQUEUR
+            if self.competence == "gp" and self.j.gp_actif and not self.j.grotte[self.li][self.col + self.dir].libre(): # CAPACITE GRIMPEUR
+                if self.li > 0 and self.j.grotte[self.li - 1][self.col].libre():
+                    self.deplacement(self.li - 1, self.col)
+                    self.li -= 1
+                    return
                 
-            if self.j.grotte[self.li][self.col + self.dir].libre():
+            if self.j.grotte[self.li][self.col + self.dir].libre(): # verifie si la case est libre
                 
                 ligneDestination = self.li
                 # print(self.j.grotte[ligneDestination][self.col + self.dir].contenu())
                 
-                if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]:
+                if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]: # EFFET TELEPORTEUR
 
                     for i, ligne in enumerate(self.j.grotte):
                         for j, case in enumerate(ligne):
@@ -89,14 +94,36 @@ class Lemming:
                         
                 self.deplacement(ligneDestination, self.col+ self.dir)
                 self.li = ligneDestination
-                self.col = self.col + self.dir           
-            else:
-                self.dir= -self.dir
+                self.col = self.col + self.dir   
+
+                if self.j.grotte[self.li][self.col].contenu() == lave[0]: #PIEGE LAVE
+                    self.sort()
+                    return
+                            
+            else: # mur ou lemming devant
+                if self.competence != "ag" or not self.j.ag_actif: # CAPACITE ANTIGRAVITE
+                    ligneDestination = self.li
+                    while (
+                        ligneDestination + 1 < len(self.j.grotte)
+                        and self.j.grotte[ligneDestination + 1][self.col].libre()
+                    ):
+                        ligneDestination += 1
+
+                    if ligneDestination != self.li:
+                        self.deplacement(ligneDestination, self.col)
+                        self.li = ligneDestination
+                        if self.j.grotte[self.li][self.col].contenu() == lave[0]:
+                            self.sort()
+                        return
+
+                self.dir = -self.dir
+
             
     def sort(self):
         """
         Sort le lemming du jeu en l'effaçant de la liste des lemmings. 
         """
+        self.j.grotte[self.li][self.col].departCase()
         self.j.lemmings.remove(self)
         
     def appliquer_competence(self, competence):
