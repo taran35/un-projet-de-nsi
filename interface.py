@@ -1,7 +1,8 @@
+import random
 import tkinter as tk
 from pathlib import Path
 
-from case import TAILLE, TERRAINS, d_close, d_open, teleport
+from case import TAILLE, TERRAINS, d_close, d_open, teleport, wall
 from jeu import Jeu
 
 
@@ -43,13 +44,25 @@ class InterfaceGraphique:
         )
         self.canvas.pack(side=tk.LEFT)
 
+        # <------------------------- IMPORT IMAGES ------------------------->
         self.images = {}
         for terrain in TERRAINS:
-            if len(terrain) > 2:
+            if len(terrain) > 2 and terrain[0] != wall[0]:
                 chemin_image = Path(__file__).resolve().parent / terrain[2].lstrip("/\\")
                 self.images[terrain[0]] = tk.PhotoImage(file=str(chemin_image))
 
         dossier_images = Path(__file__).resolve().parent / "assets"
+        chemins_tiles = sorted((dossier_images / "tiles").glob("*.png"))
+        self.images_mur = {
+            chemin.stem: tk.PhotoImage(file=str(chemin))
+            for chemin in chemins_tiles
+        }
+        if "tile0" not in self.images_mur:
+            chemin_tile0 = dossier_images / "tiles" / "tile0.png"
+            raise FileNotFoundError(f"Image de mur manquante : {chemin_tile0}")
+        self.autres_tiles = [nom for nom in self.images_mur if nom != "tile0"]
+        self.tiles_murs_affichees = {}
+
         self.image_fond = tk.PhotoImage(file=str(dossier_images / "fond.png"))
         self.images_lemming = {
             1: tk.PhotoImage(file=str(dossier_images / "lem1.png")),
@@ -147,7 +160,20 @@ class InterfaceGraphique:
 
                 # <------------------------- OBJETS SPECIAUX ------------------------->
 
-                if terrain is not None and terrain[0] in self.images:
+                if terrain is not None and terrain[0] == wall[0]:
+                    coordonnee = (i, j)
+                    if coordonnee not in self.tiles_murs_affichees:
+                        if self.autres_tiles and random.random() >= 0.7:
+                            nom_tile = random.choice(self.autres_tiles)
+                        else:
+                            nom_tile = "tile0"
+                        self.tiles_murs_affichees[coordonnee] = nom_tile
+                    self.canvas.create_image(
+                        x1 + TAILLE // 2,
+                        y1 + TAILLE // 2,
+                        image=self.images_mur[self.tiles_murs_affichees[coordonnee]]
+                    )
+                elif terrain is not None and terrain[0] in self.images:
                     self.canvas.create_image(
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
