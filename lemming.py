@@ -1,4 +1,4 @@
-from case import teleport, finish
+from case import teleport, finish, lave, d_close, d_open, wall
 
 
 l_red = "\033[31m☻\033[0m"
@@ -89,14 +89,21 @@ class Lemming:
                         
                 self.deplacement(ligneDestination, self.col+ self.dir)
                 self.li = ligneDestination
-                self.col = self.col + self.dir           
+                self.col = self.col + self.dir   
+
+                if self.j.grotte[self.li][self.col].contenu() == lave[0]: #PIEGE LAVE
+                    self.sort()
+                            
             else:
                 self.dir= -self.dir
+
+
             
     def sort(self):
         """
         Sort le lemming du jeu en l'effaçant de la liste des lemmings. 
         """
+        self.j.grotte[self.li][self.col].departCase()
         self.j.lemmings.remove(self)
         
     def appliquer_competence(self, competence):

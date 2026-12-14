@@ -5,9 +5,10 @@ d_close = ["Ξ","brown"]
 d_open = ["Π","lightblue"]
 wall = ["#","gray30"]
 finish = ["O","gold"]
-teleport =["t","yellow"] #↔
+teleport =["↔","yellow"] #
 
-TERRAINS = [d_close, d_open, wall, finish, teleport]
+lave = ["~","red"]
+TERRAINS = [d_close, d_open, wall, finish, teleport, lave]
 
 
 class Case:
