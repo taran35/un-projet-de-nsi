@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from case import Case, d_close, d_open
 from lemming import Lemming
 
@@ -6,7 +9,7 @@ class Jeu:
     """
     Objet jeu
     2 attributs :
-    Une grotte qui est une matrice de cases chargée par lecture d'un fichier texte
+    Une grotte qui est une matrice de cases chargée depuis un fichier JSON
     une liste des lemmings en jeu
     méthodes :
     affiche : affiche l'ensemble de la carte et les lemmings
@@ -14,16 +17,39 @@ class Jeu:
     demarre : boucle infinie scurttant les actions au clavier
     """
     def __init__ (self, nom_de_carte):
-        carte = open(nom_de_carte, "r", encoding="utf-8")
-        self.grotte = [[Case( x, y, char) for x, char in enumerate(ligne) if char != "\n"] for y, ligne in enumerate(carte.readlines())]
-        carte.close
+        self.chemin_json = Path(nom_de_carte).resolve()
+        self._charger_niveau()
 
+    def _charger_niveau(self):
+        with open(self.chemin_json, "r", encoding="utf-8") as fichier:
+            donnees = json.load(fichier)
+
+        chemin_map = self.chemin_json.parent / donnees["map"]
+        with open(chemin_map, "r", encoding="utf-8") as fichier:
+            lignes_carte = fichier.read().splitlines()
+
+        self.grotte = [
+            [Case(x, y, char) for x, char in enumerate(ligne)]
+            for y, ligne in enumerate(lignes_carte)
+        ]
+
+        # <------------------------- SETUP VARIABLES ------------------------->
+        self.competences_restantes = donnees["val"].copy()
         self.lemmings = []
         self.ag_actif = False
         self.bl_actif = False
         self.gp_actif = False
+
+    def reinitialiser(self):
+        """
+        Réinitialise le jeu.
+        """
+        self._charger_niveau()
         
     def __repr__ (self):
+        """"
+        Retourne une représentation textuelle du jeu.
+        """
         return str(self.lemmings)
     
     def affiche(self):
@@ -55,11 +81,23 @@ class Jeu:
                 
         
     def ajoute_lemming(self, competence=None):
+        """
+        Ajoute un lemming à la partie. 
+        Avec une compétence si elle est disponible, sinon None.
+        Retourne True si le lemming a été ajouté, False sinon.
+        """
+        if competence is not None and self.competences_restantes[competence] <= 0: # PLUS DE COMPETENCE DISPONIBLE
+            return False
+
         if self.grotte[0][0].libre():
             lem = Lemming(self, 0, 0)
             lem.appliquer_competence(competence)
             self.lemmings.append(lem)
             self.grotte[0][0].arriveeCase(lem)
+            if competence is not None: 
+                self.competences_restantes[competence] -= 1
+            return True
+        return False
         
     def demarre(self):
         """

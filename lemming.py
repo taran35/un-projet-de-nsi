@@ -64,7 +64,7 @@ class Lemming:
         il se retourne.
         """
         
-        if self.competence != "bl" or not self.j.bl_actif:
+        if self.competence != "bl" or not self.j.bl_actif: # CAPACITE BLOQUEUR
             if self.competence == "gp" and self.j.gp_actif and not self.j.grotte[self.li][self.col + self.dir].libre(): # CAPACITE GRIMPEUR
                 if self.li > 0 and self.j.grotte[self.li - 1][self.col].libre():
                     self.deplacement(self.li - 1, self.col)
@@ -100,8 +100,23 @@ class Lemming:
                     self.sort()
                     return
                             
-            else: # mur ou lemming devant, on se retourne
-                self.dir= -self.dir
+            else: # mur ou lemming devant
+                if self.competence != "ag" or not self.j.ag_actif: # CAPACITE ANTIGRAVITE
+                    ligneDestination = self.li
+                    while (
+                        ligneDestination + 1 < len(self.j.grotte)
+                        and self.j.grotte[ligneDestination + 1][self.col].libre()
+                    ):
+                        ligneDestination += 1
+
+                    if ligneDestination != self.li:
+                        self.deplacement(ligneDestination, self.col)
+                        self.li = ligneDestination
+                        if self.j.grotte[self.li][self.col].contenu() == lave[0]:
+                            self.sort()
+                        return
+
+                self.dir = -self.dir
 
             
     def sort(self):
