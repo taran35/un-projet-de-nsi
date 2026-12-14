@@ -1,4 +1,5 @@
 import tkinter as tk
+from pathlib import Path
 
 from case import TAILLE, TERRAINS, d_close, d_open, teleport
 from jeu import Jeu
@@ -41,6 +42,19 @@ class InterfaceGraphique:
             bg="white"
         )
         self.canvas.pack(side=tk.LEFT)
+
+        self.images = {}
+        for terrain in TERRAINS:
+            if len(terrain) > 2:
+                chemin_image = Path(__file__).resolve().parent / terrain[2].lstrip("/\\")
+                self.images[terrain[0]] = tk.PhotoImage(file=str(chemin_image))
+
+        dossier_images = Path(__file__).resolve().parent / "assets"
+        self.image_fond = tk.PhotoImage(file=str(dossier_images / "fond.png"))
+        self.images_lemming = {
+            1: tk.PhotoImage(file=str(dossier_images / "lem1.png")),
+            -1: tk.PhotoImage(file=str(dossier_images / "lem2.png"))
+        }
 
         # <------------------------- BOUTONS ------------------------->
         boutons = tk.Frame(
@@ -118,12 +132,11 @@ class InterfaceGraphique:
                 x2 = x1 + TAILLE
                 y2 = y1 + TAILLE
 
-                # <------------------------- COULEURS ------------------------->
-                couleur = "white"
-                for terrain in TERRAINS:
-                    if case.terrain == terrain[0]:
-                        couleur = terrain[1]
-                        break
+                terrain = next(
+                    (terrain for terrain in TERRAINS if case.terrain == terrain[0]),
+                    None
+                )
+                couleur = terrain[1] if terrain is not None else "white"
                 
                 # <------------------------- TERRAIN ------------------------->
                 self.canvas.create_rectangle(
@@ -133,13 +146,28 @@ class InterfaceGraphique:
                 )
 
                 # <------------------------- OBJETS SPECIAUX ------------------------->
-                if case.terrain[0] != "#":
-                    self.canvas.create_text(
+
+                if terrain is not None and terrain[0] in self.images:
+                    self.canvas.create_image(
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
-                        text= case.terrain[0],
-                        font=("Arial", 24)
+                        image=self.images[terrain[0]]
                     )
+                elif terrain is None:
+                    self.canvas.create_image(
+                        x1 + TAILLE // 2,
+                        y1 + TAILLE // 2,
+                        image=self.image_fond
+                    )
+                
+                
+#                case.terrain[0] != "#":
+#                    self.canvas.create_text(
+#                        x1 + TAILLE // 2,
+#                        y1 + TAILLE // 2,
+#                        text= case.terrain[0],
+#                        font=("Arial", 24)
+#                    )
 #                 
 #                 if case.terrain == d_close[0]:
 #                     self.canvas.create_text(
@@ -167,14 +195,12 @@ class InterfaceGraphique:
 #                     
                 # <------------------------- LEMMINGS ------------------------->
                 if case.lem is not None:
-                    couleur = "red" if case.lem.dir == 1 else "green"
-                    self.canvas.create_text(
+                    self.canvas.create_image(
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
-                        text= lem[0],
-                        fill=couleur,
-                        font=("Arial", 24)
+                        image=self.images_lemming[case.lem.dir]
                     )
+
                     
                     
     def ajouter(self, competence=None):

@@ -66,12 +66,12 @@ class Lemming:
         
         if self.competence != "bl" or not self.j.bl_actif:
                 
-            if self.j.grotte[self.li][self.col + self.dir].libre():
+            if self.j.grotte[self.li][self.col + self.dir].libre(): # verifie si la case est libre
                 
                 ligneDestination = self.li
                 # print(self.j.grotte[ligneDestination][self.col + self.dir].contenu())
                 
-                if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]:
+                if self.j.grotte[ligneDestination][self.col + self.dir].contenu() == teleport[0]: # EFFET TELEPORTEUR
 
                     for i, ligne in enumerate(self.j.grotte):
                         for j, case in enumerate(ligne):
@@ -93,10 +93,10 @@ class Lemming:
 
                 if self.j.grotte[self.li][self.col].contenu() == lave[0]: #PIEGE LAVE
                     self.sort()
+                    return
                             
-            else:
+            else: # mur ou lemming devant, on se retourne
                 self.dir= -self.dir
-
 
             
     def sort(self):
