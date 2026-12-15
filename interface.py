@@ -3,8 +3,28 @@ import tkinter as tk
 from pathlib import Path
 
 from case import TAILLE, TERRAINS, wall
-from jeu import Jeu
+dossier_images = Path(__file__).resolve().parent / "assets"
 
+def importImages():
+    """
+    Importe les images pour les terrains spéciaux et les murs.
+    """
+    images = {}
+    for terrain in TERRAINS:
+        if len(terrain) > 2 and terrain[0] != wall[0]:
+            chemin_image = Path(__file__).resolve().parent / terrain[2].lstrip("/\\")
+            images[terrain[0]] = tk.PhotoImage(file=str(chemin_image))
+
+    # Texture murs choisis aleatoirement 
+    chemins_tiles = sorted((dossier_images / "tiles").glob("*.png"))
+    images_mur = {
+        chemin.stem: tk.PhotoImage(file=str(chemin))
+        for chemin in chemins_tiles
+    }
+    if "tile0" not in images_mur:
+        chemin_tile0 = dossier_images / "tiles" / "tile0.png"
+        raise FileNotFoundError(f"Image de mur manquante : {chemin_tile0}")
+    return images, images_mur
 
 lem = ["☻"]
 
@@ -21,21 +41,15 @@ class InterfaceGraphique:
         self.jeu = jeu
         self.on_close = on_close
 
+
+        # <------------------------- SETUP FENETRE ------------------------->
         self.fenetre = tk.Toplevel()
         self.fenetre.title("Jeu Lemmings")
         self.fenetre.protocol("WM_DELETE_WINDOW", self.fermer)
 
-        # Chaque case de la carte occupe un carré de TAILLE pixels
         hauteur = len(jeu.grotte)
         largeur = max(len(ligne) for ligne in jeu.grotte)
 
-        self.canvas = tk.Canvas(
-            self.fenetre,
-            width=largeur * TAILLE,
-            height=hauteur * TAILLE,
-            bg="white"
-        )
-        
         contenu = tk.Frame(self.fenetre)
         contenu.pack()
 
@@ -49,22 +63,8 @@ class InterfaceGraphique:
 
         # <------------------------- SETUP IMAGES ------------------------->
         # Associe aux terrains spéciaux leur image
-        self.images = {}
-        for terrain in TERRAINS:
-            if len(terrain) > 2 and terrain[0] != wall[0]:
-                chemin_image = Path(__file__).resolve().parent / terrain[2].lstrip("/\\")
-                self.images[terrain[0]] = tk.PhotoImage(file=str(chemin_image))
-
-        # Texture murs choisis aleatoirement 
-        dossier_images = Path(__file__).resolve().parent / "assets"
-        chemins_tiles = sorted((dossier_images / "tiles").glob("*.png"))
-        self.images_mur = {
-            chemin.stem: tk.PhotoImage(file=str(chemin))
-            for chemin in chemins_tiles
-        }
-        if "tile0" not in self.images_mur:
-            chemin_tile0 = dossier_images / "tiles" / "tile0.png"
-            raise FileNotFoundError(f"Image de mur manquante : {chemin_tile0}")
+        self.images = importImages()[0]
+        self.images_mur = importImages()[1]
         self.autres_tiles = [nom for nom in self.images_mur if nom != "tile0"]
 
         self.tiles_murs_affichees = {}
@@ -105,62 +105,41 @@ class InterfaceGraphique:
         ).pack(fill=tk.X, pady=(0, 12))
 
         
-        def c_ligne():
-            """ Crée une ligne de séparation entre les boutons """
-            tk.Frame(colonne_active, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
+        
 
 
 
-        def c_button(btext, bcommand, accent="#8e9189"):
-            """ Crée un bouton avec le texte, la commande et la couleur donnée """
-            button = tk.Button(
-                colonne_active,
-                text=btext, 
-                command=bcommand,
-                font=("Segoe UI", 10),
-                fg="white",
-                bg=accent,
-                activeforeground="white",
-                activebackground=accent,
-                relief=tk.FLAT,
-                bd=0,
-                padx=12,
-                pady=9,
-                cursor="hand2",
-                highlightthickness=0
-            )
-            button.pack(fill=tk.X, pady=4)
-            return button
+        # <------------------------- BOUTONS COMPETENCES ET LEMMINGS ------------------------->
 
         
-        c_button("Ajouter un lemming", self.ajouter)
-        c_ligne() #LIGNE DE SEPARATION 
+        self.c_button("Ajouter un lemming", self.ajouter, colonne_active)
+        self.c_ligne(colonne_active) #LIGNE DE SEPARATION 
 
-        self.bouton_ag_test = c_button("Lemming AG (test)", lambda: self.ajouter("ag"))
-        self.bouton_ag = c_button("Activer effet AG", lambda: self.effet("ag"), b_off)
-        c_ligne() #LIGNE DE SEPARATION 
+        self.bouton_ag_test = self.c_button("Lemming AG (test)", lambda: self.ajouter("ag"), colonne_active)
+        self.bouton_ag = self.c_button("Activer effet AG", lambda: self.effet("ag"), colonne_active, b_off)
+        self.c_ligne(colonne_active) #LIGNE DE SEPARATION 
 
-        self.bouton_bl_test = c_button("Lemming BL (test)", lambda: self.ajouter("bl"))
-        self.bouton_bl = c_button("Activer effet BL", lambda: self.effet("bl"), b_off)
-        c_ligne() #LIGNE DE SEPARATION 
+        self.bouton_bl_test = self.c_button("Lemming BL (test)", lambda: self.ajouter("bl"), colonne_active)
+        self.bouton_bl = self.c_button("Activer effet BL", lambda: self.effet("bl"), colonne_active, b_off)
+        self.c_ligne(colonne_active) #LIGNE DE SEPARATION 
 
         colonne_active = colonnes[1]  # Suite des commandes dans la deuxième colonne
 
-        self.bouton_gp_test = c_button("Lemming GP (test)", lambda: self.ajouter("gp"))
-        self.bouton_gp = c_button("Activer effet GP", lambda: self.effet("gp"), b_off)
-        c_ligne() #LIGNE DE SEPARATION 
+        self.bouton_gp_test = self.c_button("Lemming GP (test)", lambda: self.ajouter("gp"), colonne_active)
+        self.bouton_gp = self.c_button("Activer effet GP", lambda: self.effet("gp"), colonne_active, b_off)
+        self.c_ligne(colonne_active) #LIGNE DE SEPARATION 
         
 
-        c_button("Tour suivant", self.tour, "#16a34a")
-        c_button("Reset", self.reinitialiser, "#dc2626")
+        self.c_button("Tour suivant", self.tour, colonne_active, "#16a34a")
+        self.c_button("Reset", self.reinitialiser, colonne_active, "#dc2626")
 
+
+
+        # <------------------------- INITIALISATION ------------------------->
         self._actualiser_boutons_competences()
         self.affiche()
 
-    def fermer(self):
-        self.fenetre.destroy()
-        if self.on_close is not None:
-            self.on_close()
+
 
 
 
@@ -225,8 +204,47 @@ class InterfaceGraphique:
                         image=self.images_lemming[case.lem.dir]
                     )
 
-                    
-                    
+##########################################################
+################ BOUTONS ET LIGNES #######################
+##########################################################
+
+    def c_button(self, btext, bcommand, colonne_active, accent="#8e9189"):
+        """ Crée un bouton avec le texte, la commande et la couleur donnée """
+        button = tk.Button(
+            colonne_active,
+            text=btext, 
+            command=bcommand,
+            font=("Segoe UI", 10),
+            fg="white",
+            bg=accent,
+            activeforeground="white",
+            activebackground=accent,
+            relief=tk.FLAT,
+            bd=0,
+            padx=12,
+            pady=9,
+            cursor="hand2",
+            highlightthickness=0
+        )
+        button.pack(fill=tk.X, pady=4)
+        return button
+
+    def c_ligne(self, colonne_active):
+        """ Crée une ligne de séparation entre les boutons """
+        tk.Frame(colonne_active, height=1, bg= l_color).pack(fill=tk.X, pady=(10, 6))
+
+    def _actualiser_bouton(self, bouton, texte, couleur):
+        """Met à jour ensemble le texte et les couleurs d'un bouton."""
+        bouton.configure(
+            text=texte,
+            bg=couleur,
+            activebackground=couleur
+        )
+
+##########################################################
+################## FONCTIONNALITÉS #######################
+##########################################################
+
     def ajouter(self, competence=None):
         """Ajoute un lemming puis actualise les compteurs et la carte."""
         self.jeu.ajoute_lemming(competence)
@@ -283,13 +301,7 @@ class InterfaceGraphique:
                     )
 
 
-    def _actualiser_bouton(self, bouton, texte, couleur):
-        """Met à jour ensemble le texte et les couleurs d'un bouton."""
-        bouton.configure(
-            text=texte,
-            bg=couleur,
-            activebackground=couleur
-        )
+
             
 
     def tour(self):
@@ -297,4 +309,8 @@ class InterfaceGraphique:
         self.jeu.tour()
         self.affiche()
 
-        
+    def fermer(self):
+        """Ferme la fenêtre et appelle la fonction de rappel si elle est définie."""
+        self.fenetre.destroy()
+        if self.on_close is not None:
+            self.on_close()
