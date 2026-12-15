@@ -1,7 +1,6 @@
-from jeu import Jeu
-from interface import InterfaceGraphique
+from menu import Menu
 
 
-jeu = Jeu("maps/grotte_2.json")
-
-interface = InterfaceGraphique(jeu)
+if __name__ == "__main__":
+    menu = Menu()
+    menu.fenetre.mainloop()

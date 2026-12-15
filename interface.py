@@ -16,12 +16,14 @@ l_color = "#cbd5e1"
 class InterfaceGraphique:
     """ Crée l'intreface graphique avec tkinter """
     
-    def __init__(self, jeu):
+    def __init__(self, jeu, on_close=None):
 
         self.jeu = jeu
+        self.on_close = on_close
 
         self.fenetre = tk.Toplevel()
         self.fenetre.title("Jeu Lemmings")
+        self.fenetre.protocol("WM_DELETE_WINDOW", self.fermer)
 
         # Chaque case de la carte occupe un carré de TAILLE pixels
         hauteur = len(jeu.grotte)
@@ -154,8 +156,11 @@ class InterfaceGraphique:
 
         self._actualiser_boutons_competences()
         self.affiche()
-        self.fenetre.mainloop()
 
+    def fermer(self):
+        self.fenetre.destroy()
+        if self.on_close is not None:
+            self.on_close()
 
 
 
