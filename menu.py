@@ -1,5 +1,5 @@
 import tkinter as tk
-
+from PIL import Image, ImageTk
 from jeu import Jeu
 from interface import InterfaceGraphique
 from pathlib import Path
@@ -7,9 +7,8 @@ from pathlib import Path
 class Menu:
     """Crée l'interface graphique avec tkinter"""
 
-    def __init__(self, jeu):
+    def __init__(self):
 
-        self.menu = jeu
 
         self.fenetre = tk.Tk()
         self.fenetre.title("Menu")
@@ -17,7 +16,11 @@ class Menu:
         self.fenetre.geometry("600x400")
 
         def bouton_jouer():
-            interface = InterfaceGraphique(jeu)
+            self.interface = InterfaceGraphique(
+                Jeu("maps/grotte_2.json"),
+                on_close=self.fenetre.deiconify
+            )
+            self.fenetre.withdraw()
 
         # Bouton centré
         def menu_button(btext, bcommand, bfont, btaille, bbg, padx, pady, relx, rely, accent="#8e9189"):
@@ -40,8 +43,6 @@ class Menu:
 
             button.place(relx=relx, rely=rely, anchor=tk.CENTER)
             
-        menu_button("Jouer",bouton_jouer,"Cachet Std Bold",28,"#3a2edb",200,50,0.5,0.6)
-        
         def menu_label(ltext, lfont, ltaille, padx, pady, relx, rely):
             label = tk.Label(
                     self.fenetre,
@@ -58,32 +59,41 @@ class Menu:
         
         
         
-        dossier_images = Path(__file__).resolve().parent / "assets"
-        bg_image = tk.PhotoImage(file=str(dossier_images / "menu_bg.png"))
-
-        dossier_images = Path(__file__).resolve().parent / "assets"
-
-        self.bg_image = tk.PhotoImage(
-            file=str(dossier_images / "menu_bg.png")
-        )
+        chemin_fond = Path(__file__).resolve().parent / "assets" / "menu_bg.png"
+        self.image_fond_source = Image.open(chemin_fond)
 
         self.canvas = tk.Canvas(
             self.fenetre,
-            width=600,
-            height=400,
             bd=0,
-            highlightthickness=0,
-            relief=tk.FLAT
+            highlightthickness=0
         )
+        self.canvas.place(x=0, y=0, relwidth=1, relheight=1)
+        self.fenetre.tk.call("lower", str(self.canvas))
 
-        self.canvas.place(relx=0, rely=0, anchor=tk.CENTER)
-
-        self.canvas.create_image(
+        self.image_fond_item = self.canvas.create_image(0, 0, anchor=tk.NW)
+        self.titre_item = self.canvas.create_text(
             0,
             0,
-            image=self.bg_image,
-            anchor=tk.NW
+            text="Jeu Lemmings",
+            font=("Arial Black", 50),
+            fill="white"
         )
+        self.canvas.bind("<Configure>", self.redimensionner_fond)
         
-        menu_label("Jeu Lemmings", "Arial Black", 50, 200, 50, 0.5, 0.4)
         menu_button("Jouer",bouton_jouer,"Cachet Std Bold",28,"#3a2edb",200,50,0.5,0.6)
+
+
+    def redimensionner_fond(self, event):
+        """Redimensionne l'image de fond lorsque la fenêtre est redimensionnée."""
+        if event.width > 1 and event.height > 1:
+            image = self.image_fond_source.resize(
+                (event.width, event.height),
+                Image.Resampling.LANCZOS
+            )
+            self.image_fond = ImageTk.PhotoImage(image)
+            self.canvas.itemconfigure(self.image_fond_item, image=self.image_fond)
+            self.canvas.coords(
+                self.titre_item,
+                event.width * 0.5,
+                event.height * 0.4
+            )
