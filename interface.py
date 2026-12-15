@@ -20,7 +20,7 @@ class InterfaceGraphique:
 
         self.jeu = jeu
 
-        self.fenetre = tk.Tk()
+        self.fenetre = tk.Toplevel()
         self.fenetre.title("Jeu Lemmings")
 
         # Chaque case de la carte occupe un carré de TAILLE pixels
