@@ -163,7 +163,8 @@ class InterfaceGraphique:
         self.compteur_lemmings.configure(
             text=(
                 f"Lemmings utilisés : {self.jeu.lemmings_crees} "
-                f"| Objectif : {self.jeu.objectif}"
+                f"| Objectif : {self.jeu.objectif} "
+                f"| Lemmings sauvés : {self.jeu.lemmings_sauves}"
             )
         )
         self.canvas.delete("all")
