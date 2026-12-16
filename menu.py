@@ -25,10 +25,11 @@ class Menu:
     Crée l'interface graphique avec tkinter
     """
 
-    def __init__(self):
+    def __init__(self, master, pseudo=None):
 
+        self.pseudo = pseudo
 
-        self.fenetre = tk.Tk()
+        self.fenetre = tk.Toplevel(master)
         self.fenetre.title("Jeu Lemmings")
         self.fenetre.geometry("1600x800")
 
@@ -107,7 +108,8 @@ class Menu:
         """
         self.interface = InterfaceGraphique(
             Jeu(chemin_json),
-            on_close=self.fenetre.deiconify
+            on_close=self.fenetre.deiconify,
+            pseudo=self.pseudo
         )
         self.fenetre.withdraw()
 

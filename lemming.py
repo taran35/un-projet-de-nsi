@@ -65,11 +65,30 @@ class Lemming:
         """
         
         if self.competence != "bl" or not self.j.bl_actif: # CAPACITE BLOQUEUR
-            if self.competence == "gp" and self.j.gp_actif and not self.j.grotte[self.li][self.col + self.dir].libre(): # CAPACITE GRIMPEUR
-                if self.li > 0 and self.j.grotte[self.li - 1][self.col].libre():
-                    self.deplacement(self.li - 1, self.col)
-                    self.li -= 1
-                    return
+            if (
+                self.competence == "gp"
+                and self.j.gp_actif
+                and not self.j.grotte[self.li][self.col + self.dir].libre()
+            ): # CAPACITE GRIMPEUR
+                if self.li > 0:
+                    case_au_dessus = self.j.grotte[self.li - 1]
+                    if case_au_dessus[self.col].libre():
+                        self.deplacement(self.li - 1, self.col)
+                        self.li -= 1
+                        return
+
+                    colonne_devant = self.col + self.dir
+                    if (
+                        0 <= colonne_devant < len(case_au_dessus)
+                        and case_au_dessus[colonne_devant].libre()
+                    ):
+                        self.deplacement(self.li - 1, colonne_devant)
+                        self.li -= 1
+                        self.col = colonne_devant
+                        return
+
+                self.dir = -self.dir
+                return
                 
             if self.j.grotte[self.li][self.col + self.dir].libre(): # verifie si la case est libre
                 

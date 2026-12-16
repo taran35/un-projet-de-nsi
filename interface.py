@@ -1,8 +1,10 @@
 import random
 import tkinter as tk
+from tkinter import messagebox
 from pathlib import Path
 
 from case import TAILLE, TERRAINS, wall
+from bdd import insert_score
 dossier_images = Path(__file__).resolve().parent / "assets"
 
 def importImages():
@@ -36,10 +38,12 @@ l_color = "#cbd5e1"
 class InterfaceGraphique:
     """ Crée l'intreface graphique avec tkinter """
     
-    def __init__(self, jeu, on_close=None):
+    def __init__(self, jeu, on_close=None, pseudo=None):
 
         self.jeu = jeu
         self.on_close = on_close
+        self.pseudo = pseudo
+        self._fin_traitee = False
 
 
         # <------------------------- SETUP FENETRE ------------------------->
@@ -250,10 +254,12 @@ class InterfaceGraphique:
         self.jeu.ajoute_lemming(competence)
         self._actualiser_boutons_competences()
         self.affiche()
+        self._verifier_fin_niveau()
 
     def reinitialiser(self):
         """Recharge le niveau et remet aussi l'interface à son état initial."""
         self.jeu.reinitialiser()
+        self._fin_traitee = False
         self.tiles_murs_affichees.clear()
         self._actualiser_boutons_competences()
         self._actualiser_bouton(self.bouton_ag, "Activer effet AG", b_off)
@@ -307,7 +313,32 @@ class InterfaceGraphique:
     def tour(self):
         """Avance le jeu d'un tour puis redessine la carte."""
         self.jeu.tour()
+        self._verifier_fin_niveau()
         self.affiche()
+
+    def _verifier_fin_niveau(self):
+        if self.jeu.score is None or self._fin_traitee:
+            return
+
+        self._fin_traitee = True
+        if self.pseudo is None:
+            messagebox.showinfo(
+                "Niveau terminé",
+                f"Niveau réussi : {self.jeu.score}/10. Connectez-vous pour enregistrer votre score."
+            )
+            return
+
+        nouveau_record = insert_score(
+            self.pseudo,
+            self.jeu.map_id,
+            self.jeu.score
+        )
+        message = (
+            f"Nouveau meilleur score : {self.jeu.score}/10."
+            if nouveau_record
+            else f"Niveau réussi : {self.jeu.score}/10. Votre meilleur score n'est pas dépassé."
+        )
+        messagebox.showinfo("Niveau terminé", message)
 
     def fermer(self):
         """Ferme la fenêtre et appelle la fonction de rappel si elle est définie."""

@@ -76,6 +76,7 @@ class Case:
         sinon, on le met sur la case d'arrivée. 
         """
         if self.terrain == finish[0]:
+            lemming.j.lemming_sauve()
             lemming.sort()
         else:
             self.lem = lemming
