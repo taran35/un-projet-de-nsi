@@ -2,6 +2,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 from jeu import Jeu
 from interface import InterfaceGraphique
+from bdd import meilleur_score
 from pathlib import Path
 import json
 
@@ -51,16 +52,37 @@ class Menu:
         self.canvas.bind("<Configure>", self.redimensionner_fond)
 
         # <------------------------- MAP BUTTONS ------------------------->
-        for index, (chemin_json, map) in enumerate(getMap()): # Pour chaque map 
-            self.map_button(map["name"], chemin_json, "#3a2edb", 0.6 + index * 0.12 ) 
+        self.cartes = getMap()
+        self.boutons_cartes = {}
+        for index, (chemin_json, map) in enumerate(self.cartes): # Pour chaque map
+            self.boutons_cartes[map["id"]] = self.map_button(
+                map["name"],
+                chemin_json,
+                "#3a2edb",
+                0.6 + index * 0.12,
+                map["id"]
+            )
 
 
 
-    def map_button(self, nom, chemin_json, color, rely):
+    def map_button(self, nom, chemin_json, color, rely, map_id):
         """"
         Crée un bouton pour la carte avec le nom et le chemin du fichier JSON.
         """
-        self.menu_button(nom, lambda: self.bouton_jouer(chemin_json), "Cachet Std Bold", 28, color, 200, 50, 0.5, rely)
+        score = meilleur_score(self.pseudo, map_id) if self.pseudo is not None else None
+        if score is not None:
+            nom = f"{nom} ({score}/10)"
+        return self.menu_button(
+            nom,
+            lambda: self.bouton_jouer(chemin_json),
+            "Cachet Std Bold",
+            28,
+            color,
+            200,
+            50,
+            0.5,
+            rely
+        )
 
     def menu_button(self, btext, bcommand, bfont, btaille, bbg, padx, pady, relx, rely, accent="#8e9189"):
         """
@@ -83,6 +105,7 @@ class Menu:
             highlightthickness=0
         )
         button.place(relx=relx, rely=rely, anchor=tk.CENTER)
+        return button
 
     def menu_label(self, ltext, lfont, ltaille, padx, pady, relx, rely):
         """
@@ -108,10 +131,25 @@ class Menu:
         """
         self.interface = InterfaceGraphique(
             Jeu(chemin_json),
-            on_close=self.fenetre.deiconify,
+            on_close=self.retour_menu,
             pseudo=self.pseudo
         )
         self.fenetre.withdraw()
+
+    def actualiser_scores(self):
+        if self.pseudo is None:
+            return
+
+        for _, carte in self.cartes:
+            score = meilleur_score(self.pseudo, carte["id"])
+            nom = carte["name"]
+            if score is not None:
+                nom = f"{nom} ({score}/10)"
+            self.boutons_cartes[carte["id"]].configure(text=nom)
+
+    def retour_menu(self):
+        self.actualiser_scores()
+        self.fenetre.deiconify()
 
 
     def redimensionner_fond(self, event):

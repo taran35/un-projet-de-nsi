@@ -55,6 +55,24 @@ def login(pseudo):
 
         return pseudo
 
+def meilleur_score(pseudo, map_id):
+    creer_base()
+    with closing(sqlite3.connect("bdd.db")) as connexion:
+        curseur = connexion.cursor()
+        curseur.execute(
+            "SELECT id FROM users WHERE pseudo = ? LIMIT 1",
+            (pseudo,)
+        )
+        utilisateur = curseur.fetchone()
+        if utilisateur is None:
+            raise ValueError(f"Utilisateur inconnu : {pseudo}")
+
+        meilleur = curseur.execute(
+            "SELECT MAX(score) FROM data WHERE user_id = ? AND map_id = ?",
+            (utilisateur[0], map_id)
+        ).fetchone()[0]
+        return meilleur
+
 def insert_score(pseudo, map_id, score, date=None):
     creer_base()
     with closing(sqlite3.connect("bdd.db")) as connexion:
