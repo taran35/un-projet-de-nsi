@@ -54,16 +54,30 @@ class Menu:
         # <------------------------- MAP BUTTONS ------------------------->
         self.cartes = getMap()
         self.boutons_cartes = {}
-        for index, (chemin_json, map) in enumerate(self.cartes): # Pour chaque map
-            self.boutons_cartes[map["id"]] = self.map_button(
-                map["name"],
-                chemin_json,
-                "#3a2edb",
-                0.6 + index * 0.12,
-                map["id"]
-            )
+        
+        def boutons_grotte():
+            jouer.place_forget()
+            self.canvas.delete(self.titre_item)
+            for index, (chemin_json, map) in enumerate(self.cartes): # Pour chaque map
+                self.boutons_cartes[map["id"]] = self.map_button(
+                    map["name"],
+                    chemin_json,
+                    "#3a2edb",
+                    0.1 + index * 0.15,
+                    map["id"]
+                )
 
-
+        jouer = self.menu_button("jouer", 
+                                boutons_grotte, 
+                                "Cachet Std Bold", 
+                                28, 
+                                "#3a2edb", 
+                                200, 
+                                50, 
+                                0.5, 
+                                0.6
+                                )
+        
 
     def map_button(self, nom, chemin_json, color, rely, map_id):
         """"
@@ -76,10 +90,10 @@ class Menu:
             nom,
             lambda: self.bouton_jouer(chemin_json),
             "Cachet Std Bold",
-            28,
+            20,
             color,
-            200,
-            50,
+            100,
+            25,
             0.5,
             rely
         )
@@ -123,7 +137,7 @@ class Menu:
                 highlightthickness=0
             )
         label.place(relx=relx, rely=rely, anchor=tk.CENTER)
-
+        
 
     def bouton_jouer(self, chemin_json):
         """
