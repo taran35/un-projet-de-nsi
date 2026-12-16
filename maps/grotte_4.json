@@ -1,0 +1,12 @@
+{
+  "map": "grotte_4.txt",
+  "name": "Grotte 4",
+  "id": 4,
+  "objectif": 11,
+  "min": 11,
+  "val": {
+    "gp": 4,
+    "ag": 4,
+    "bl": 3
+  }
+}

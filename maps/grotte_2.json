@@ -1,6 +1,9 @@
 {
   "map": "grotte_2.txt",
   "name": "Grotte 2",
+  "id": 2,
+  "objectif": 3,
+  "min": 3,
   "val": {
     "gp": 1,
     "ag": 2,

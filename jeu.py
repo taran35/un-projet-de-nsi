@@ -39,6 +39,14 @@ class Jeu:
         self.ag_actif = False
         self.bl_actif = False
         self.gp_actif = False
+        self.map_id = donnees["id"]
+        self.objectif = donnees["objectif"]
+        self.min_lemmings = donnees["min"]
+        if self.objectif < 1 or self.min_lemmings < 1:
+            raise ValueError("L'objectif et le minimum de lemmings doivent être positifs.")
+        self.lemmings_crees = 0
+        self.lemmings_sauves = 0
+        self.score = None
 
     def reinitialiser(self):
         """
@@ -67,7 +75,7 @@ class Jeu:
         """
         Fait agir chaque lemming un par un
         """
-        for lem in self.lemmings:
+        for lem in self.lemmings[:]:
             lem.action()
             
         # OUVERTE / FERMETURE PORTE A CHAQUE TOUR
@@ -93,11 +101,20 @@ class Jeu:
             lem = Lemming(self, 0, 0)
             lem.appliquer_competence(competence)
             self.lemmings.append(lem)
+            self.lemmings_crees += 1
             self.grotte[0][0].arriveeCase(lem)
             if competence is not None: 
                 self.competences_restantes[competence] -= 1
             return True
         return False
+
+    def lemming_sauve(self):
+        self.lemmings_sauves += 1
+        if self.score is None and self.lemmings_sauves >= self.objectif:
+            self.score = min(
+                10,
+                round(10 * self.min_lemmings / self.lemmings_crees)
+            )
         
     def demarre(self):
         """
