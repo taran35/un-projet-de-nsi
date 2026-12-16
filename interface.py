@@ -57,13 +57,24 @@ class InterfaceGraphique:
         contenu = tk.Frame(self.fenetre)
         contenu.pack()
 
+        zone_carte = tk.Frame(contenu)
+        zone_carte.pack(side=tk.LEFT)
+
         self.canvas = tk.Canvas(
-            contenu,
+            zone_carte,
             width=largeur * TAILLE,
             height=hauteur * TAILLE,
             bg="white"
         )
-        self.canvas.pack(side=tk.LEFT)
+        self.canvas.pack()
+        self.compteur_lemmings = tk.Label(
+            zone_carte,
+            font=("Segoe UI", 11, "bold"),
+            anchor="w",
+            padx=8,
+            pady=6
+        )
+        self.compteur_lemmings.pack(fill=tk.X)
 
         # <------------------------- SETUP IMAGES ------------------------->
         # Associe aux terrains spéciaux leur image
@@ -149,6 +160,12 @@ class InterfaceGraphique:
 
     def affiche(self):
         """Redessine toute la carte à partir de l'état actuel du jeu."""
+        self.compteur_lemmings.configure(
+            text=(
+                f"Lemmings utilisés : {self.jeu.lemmings_crees} "
+                f"| Objectif : {self.jeu.objectif}"
+            )
+        )
         self.canvas.delete("all")
         for i, ligne in enumerate(self.jeu.grotte):
             for j, case in enumerate(ligne):
