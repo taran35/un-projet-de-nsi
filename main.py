@@ -1,3 +1,11 @@
+import importlib.util
+import subprocess
+import sys
+
+if importlib.util.find_spec("PIL") is None:
+    subprocess.run([sys.executable, "-m", "pip", "install", "Pillow"], check=True)
+
+
 from menu import Menu
 import tkinter as tk
 from tkinter import messagebox
