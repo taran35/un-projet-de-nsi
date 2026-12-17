@@ -86,6 +86,7 @@ class Menu:
         score = meilleur_score(self.pseudo, map_id) if self.pseudo is not None else None
         if score is not None:
             nom = f"{nom} ({score}/10)"
+            color = "#0ec25f"
         return self.menu_button(
             nom,
             lambda: self.bouton_jouer(chemin_json),
