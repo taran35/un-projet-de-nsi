@@ -165,6 +165,7 @@ class InterfaceGraphique:
                 f"Lemmings utilisés : {self.jeu.lemmings_crees} "
                 f"| Objectif : {self.jeu.objectif} "
                 f"| Lemmings sauvés : {self.jeu.lemmings_sauves}"
+                f"| Nombre lemmings pour 10/10 : {self.jeu.min_lemmings}"
             )
         )
         self.canvas.delete("all")

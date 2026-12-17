@@ -3,7 +3,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-from case import d_close, d_open, finish, generateur, lave, teleport, wall
+from case import d_close, d_open, finish, generateur, piege, teleport, wall
 
 
 MAP_DIRECTORY = Path(__file__).resolve().parent / "maps"
@@ -15,7 +15,7 @@ TILE_PALETTE = (
     ("Mur", wall[0], "#64748b"),
     ("Générateur", generateur[0], "#fb923c"),
     ("Sortie", finish[0], "#facc15"),
-    ("Lave", lave[0], "#ef4444"),
+    ("Piège", piege[0], "#ef4444"),
     ("Porte fermée", d_close[0], "#92400e"),
     ("Porte ouverte", d_open[0], "#38bdf8"),
     ("Téléporteur", teleport[0], "#a855f7"),

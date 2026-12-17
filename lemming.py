@@ -1,4 +1,4 @@
-from case import teleport, finish, lave, d_close, d_open, wall
+from case import teleport, finish, piege, d_close, d_open, wall
 
 
 l_red = "\033[31m☻\033[0m"
@@ -115,7 +115,7 @@ class Lemming:
                 self.li = ligneDestination
                 self.col = self.col + self.dir   
 
-                if self.j.grotte[self.li][self.col].contenu() == lave[0]: #PIEGE LAVE
+                if self.j.grotte[self.li][self.col].contenu() == piege[0]: #PIEGE 
                     self.sort()
                     return
                             
@@ -131,7 +131,7 @@ class Lemming:
                     if ligneDestination != self.li:
                         self.deplacement(ligneDestination, self.col)
                         self.li = ligneDestination
-                        if self.j.grotte[self.li][self.col].contenu() == lave[0]:
+                        if self.j.grotte[self.li][self.col].contenu() == piege[0]:
                             self.sort()
                         return
 

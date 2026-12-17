@@ -4,12 +4,12 @@ TAILLE = 40
 d_close = ["Ξ","brown"]
 d_open = ["Π","lightblue"]
 wall = ["#","gray30","/assets/tile_40x40.png"]
-finish = ["O","gold"]
+finish = ["O","gold", "/assets/finish.png"]
 teleport =["↔","#ffccaa","/assets/portail.png"] #yellow
-generateur = ["G", "darkorange"]
+generateur = ["G", "darkorange", "/assets/generateur.png"]
 
-lave = ["~","red"]
-TERRAINS = [d_close, d_open, wall, finish, teleport, lave, generateur]
+piege = ["~","red","/assets/piege.png"]
+TERRAINS = [d_close, d_open, wall, finish, teleport, piege, generateur]
 
 
 class Case:
