@@ -1,0 +1,12 @@
+{
+  "name": "Nouvelle carte",
+  "id": 7,
+  "objectif": 1,
+  "min": 7,
+  "val": {
+    "ag": 0,
+    "bl": 1,
+    "gp": 2
+  },
+  "map": "grotte_7.txt"
+}

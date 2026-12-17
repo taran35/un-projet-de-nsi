@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import messagebox
 from pathlib import Path
 
-from case import TAILLE, TERRAINS, wall
+from case import TAILLE, TERRAINS, generateur, wall
 from bdd import insert_score
 dossier_images = Path(__file__).resolve().parent / "assets"
 
@@ -209,6 +209,14 @@ class InterfaceGraphique:
                         x1 + TAILLE // 2,
                         y1 + TAILLE // 2,
                         image=self.images[terrain[0]]
+                    )
+                elif terrain is not None and terrain[0] == generateur[0]:
+                    self.canvas.create_text(
+                        x1 + TAILLE // 2,
+                        y1 + TAILLE // 2,
+                        text=generateur[0],
+                        fill="#0f172a",
+                        font=("Segoe UI", 14, "bold")
                     )
                 # <------------------------- DESSIN FOND ------------------------->
                 elif terrain is None:

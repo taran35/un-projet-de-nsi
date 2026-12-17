@@ -6,9 +6,10 @@ d_open = ["Π","lightblue"]
 wall = ["#","gray30","/assets/tile_40x40.png"]
 finish = ["O","gold"]
 teleport =["↔","yellow"] #
+generateur = ["G", "darkorange"]
 
 lave = ["~","red"]
-TERRAINS = [d_close, d_open, wall, finish, teleport, lave]
+TERRAINS = [d_close, d_open, wall, finish, teleport, lave, generateur]
 
 
 class Case:

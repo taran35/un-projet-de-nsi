@@ -1,0 +1,12 @@
+{
+  "name": "map de test",
+  "id": 6,
+  "objectif": 1,
+  "min": 1,
+  "val": {
+    "ag": 1,
+    "bl": 0,
+    "gp": 0
+  },
+  "map": "grotte_6.txt"
+}

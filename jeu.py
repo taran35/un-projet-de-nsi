@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from case import Case, d_close, d_open
+from case import Case, d_close, d_open, generateur
 from lemming import Lemming
 
 
@@ -32,6 +32,15 @@ class Jeu:
             [Case(x, y, char) for x, char in enumerate(ligne)]
             for y, ligne in enumerate(lignes_carte)
         ]
+        positions_generateurs = [
+            (ligne, colonne)
+            for ligne, cases in enumerate(self.grotte)
+            for colonne, case in enumerate(cases)
+            if case.terrain == generateur[0]
+        ]
+        if len(positions_generateurs) != 1:
+            raise ValueError("Chaque carte doit contenir exactement un générateur (G).")
+        self.position_generateur = positions_generateurs[0]
 
         # <------------------------- SETUP VARIABLES ------------------------->
         self.competences_restantes = donnees["val"].copy()
@@ -97,12 +106,14 @@ class Jeu:
         if competence is not None and self.competences_restantes[competence] <= 0: # PLUS DE COMPETENCE DISPONIBLE
             return False
 
-        if self.grotte[0][0].libre():
-            lem = Lemming(self, 0, 0)
+        ligne, colonne = self.position_generateur
+        case_generateur = self.grotte[ligne][colonne]
+        if case_generateur.libre():
+            lem = Lemming(self, ligne, colonne)
             lem.appliquer_competence(competence)
             self.lemmings.append(lem)
             self.lemmings_crees += 1
-            self.grotte[0][0].arriveeCase(lem)
+            case_generateur.arriveeCase(lem)
             if competence is not None: 
                 self.competences_restantes[competence] -= 1
             return True
