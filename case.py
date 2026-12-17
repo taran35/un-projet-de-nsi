@@ -5,7 +5,7 @@ d_close = ["Ξ","brown"]
 d_open = ["Π","lightblue"]
 wall = ["#","gray30","/assets/tile_40x40.png"]
 finish = ["O","gold"]
-teleport =["↔","yellow"] #
+teleport =["↔","#ffccaa","/assets/portail.png"] #yellow
 generateur = ["G", "darkorange"]
 
 lave = ["~","red"]

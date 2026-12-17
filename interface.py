@@ -180,13 +180,13 @@ class InterfaceGraphique:
                     (terrain for terrain in TERRAINS if case.terrain == terrain[0]),
                     None
                 )
-                couleur = terrain[1] if terrain is not None else "white"
+                couleur = terrain[1] if terrain is not None else "#ffccaa"
                 
                 # Le rectangle forme le fond de la case ; l'image est dessinée par-dessus.
                 self.canvas.create_rectangle(
                     x1, y1, x2, y2,
                     fill=couleur,
-                    outline="black"
+                    outline="#ffccaa"
                 )
                 # <------------------------- DESSIN MURS ------------------------->
                 if terrain is not None and terrain[0] == wall[0]:
