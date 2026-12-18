@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from case import Case, d_close, d_open, generateur
+from case import Case, d_close, d_open, generateur, fan
 from lemming import Lemming
 
 

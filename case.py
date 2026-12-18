@@ -7,9 +7,10 @@ wall = ["#","gray30","/assets/tile_40x40.png"]
 finish = ["O","gold", "/assets/finish.png"]
 teleport =["↔","#ffccaa","/assets/portail.png"] #yellow
 generateur = ["G", "darkorange", "/assets/generateur.png"]
+fan = ["F", "green"]
 
 piege = ["~","red","/assets/piege.png"]
-TERRAINS = [d_close, d_open, wall, finish, teleport, piege, generateur]
+TERRAINS = [d_close, d_open, wall, finish, teleport, piege, generateur, fan]
 
 
 class Case:

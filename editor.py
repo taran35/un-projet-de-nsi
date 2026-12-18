@@ -3,7 +3,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-from case import d_close, d_open, finish, generateur, piege, teleport, wall
+from case import d_close, d_open, finish, generateur, piege, teleport, wall, fan
 
 
 MAP_DIRECTORY = Path(__file__).resolve().parent / "maps"
